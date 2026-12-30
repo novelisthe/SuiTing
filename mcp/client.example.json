@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "suiting": {
+      "command": "python",
+      "args": ["-I", "C:/path/to/SuiTing/mcp/server.py"]
+    }
+  }
+}

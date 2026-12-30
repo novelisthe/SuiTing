@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>随听</title>
+<link href="style.css" rel="stylesheet">
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="logo" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 2v20m4.5-15v10M21 10v4"/><circle cx="20" cy="4" r="1.6" stroke="none" fill="#ff9363"/></symbol>
+ <symbol id="mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0014 0M12 18v4m-3 0h6"/></symbol>
+ <symbol id="history" viewBox="0 0 24 24"><path d="M3 4v5h5M3.5 8.5a9 9 0 119 12.5A9 9 0 014 15M12 7v5l3 2"/></symbol>
+ <symbol id="tune" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 18h11m4 0h3M8 4v4m8 8v4"/><circle cx="8" cy="6" r="2.4"/><circle cx="16" cy="18" r="2.4"/><path d="M3 12h18"/></symbol>
+ <symbol id="talk" viewBox="0 0 24 24"><path d="M3 12V7a3 3 0 013-3h8a3 3 0 013 3v5a3 3 0 01-3 3H9l-4.5 3v-3A3 3 0 013 12ZM10 18h6l4 3v-3a2.5 2.5 0 001-2V9"/><path d="M7 9.5h.1m3 0h.1m3 0h.1"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></symbol>
+ <symbol id="headset" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="8" rx="2"/><rect x="16" y="12" width="5" height="8" rx="2"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4Q9 13 2 13q7 0 8 9 1-9 8-9-7 0-8-9ZM18 2v6m-3-3h6"/></symbol>
+ <symbol id="watch" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="4"/><path d="m7 5 1-3h8l1 3M7 19l1 3h8l1-3m3-10v2m-8-3v4l2 1"/></symbol>
+ <symbol id="skip" viewBox="0 0 24 24"><path d="m5 5 11 7-11 7ZM19 5v14"/></symbol>
+</svg>
+<main>
+<section id="home">
+<header><h1><span class="mark"><svg><use href="#logo"/></svg></span>随听</h1>
+<button class="round" id="historyBtn" aria-label="听写记录"><svg><use href="#history"/></svg></button>
+<button class="round" id="setupBtn" aria-label="设置"><svg><use href="#tune"/></svg></button></header>
+<div class="switcher" id="modes">
+ <button id="talkBtn" class="chosen"><svg><use href="#talk"/></svg>日常交流</button>
+ <button id="classBtn"><svg><use href="#book"/></svg>课堂学习</button>
+ <button id="listeningBtn"><svg><use href="#headset"/></svg>英语听力</button>
+</div>
+<div class="hero" id="hero">
+ <div class="topline"><span id="light"></span><span id="status">准备就绪</span><span id="clock">00:00</span></div>
+ <div class="signal"><div id="bars"></div><button id="start" aria-label="开始听写"><svg><use href="#mic"/></svg><i></i></button></div>
+ <h2 id="action">开始听写</h2>
+ <p id="desc"></p>
+ <div id="choices">
+  <label id="languageChoice">自动识别 <span class="arrow">→</span><select aria-label="译文语言" id="lang"><option value="zh">中文</option><option value="en">英文</option></select><svg><use href="#down"/></svg></label>
+  <span id="listeningLang" hidden>英文原文 · 中文译文</span>
+  <div class="sep"></div>
+  <label><svg><use href="#watch"/></svg><select aria-label="手表速记方式" id="interval"></select><svg><use href="#down"/></svg></label>
+ </div>
+</div>
+<div id="notice" hidden></div>
+<div class="block" id="armed" hidden>
+ <h3><svg><use href="#watch"/></svg>手表遥控待命中</h3>
+ <div id="viaMusic">
+  <p>无声播放已开启。打开手表「音乐 → 手机」，确认标题为「随听」。</p>
+  <div class="keyGuide"><span><svg><use href="#skip"/></svg>上一首 · 退出</span><span><svg><use href="#skip"/></svg>下一首 · 开始</span></div>
+  <p>看不到随听时，取消待命，回到「手表遥控」试用快门。</p>
+ </div>
+ <div id="viaShutter" hidden>
+  <p>随听在前台会保持亮屏。请打开手表「遥控拍照」。</p>
+  <div class="keyGuide"><span>按快门 · 开始</span><span>再按 · 停止</span></div>
+  <p>同一台设备发来的音量加、减均可作为快门。若手机切到相机，请先返回随听。</p>
+ </div>
+ <button class="primary wide" id="trigger">手机上开始</button>
+</div>
+<div id="ready">
+ <div class="options">
+  <button id="chooseInput"><svg><use href="#mic"/></svg><span id="deviceLabel">手机内置麦克风</span><svg class="arrowIcon"><use href="#down"/></svg></button>
+  <button id="armBtn"><svg><use href="#watch"/></svg>手表遥控</button>
+ </div>
+ <div class="row" id="keyBanner" hidden><div><strong>连接阿里云百炼</strong><p>首次使用需配置北京业务空间</p></div><button class="soft" id="connectBtn">去配置</button></div>
+ <div class="block" id="practiceGuide" hidden>
+  <h3><svg><use href="#headset"/></svg>短文与对话练习</h3>
+  <p>从材料开头收音，播完问题后看手表。选项只印在纸上时，按答案内容匹配，不猜字母。</p>
+  <p>识别到「听力考试结束」等中英文结束语后自动停麦，保留最后一题的作答。</p>
+  <p id="waitHint"></p>
+ </div>
+ <div class="row" id="watchRow">
+  <div class="dial"><div class="crown"></div><div class="face"><b>10:08</b><div class="miniwave"></div><i></i><i></i></div></div>
+  <div><strong>手表通知</strong><p>REDMI Watch 6 · 小米运动健康</p></div>
+  <button id="test" class="soft">测试</button>
+ </div>
+ <button class="linkrow" id="guide">怎样让手表显示速记？<svg><use href="#next"/></svg></button>
+ <p class="fine">在获得同意的场合使用。开始后音频送往百炼处理，手机仅保存文字，可能产生 API 费用。</p>
+</div>
+<div id="running" hidden>
+ <div id="liveInput"></div>
+ <div class="block">
+  <h3><svg><use href="#spark"/></svg><span id="noteTitle">手表速记</span><small id="timing"></small></h3>
+  <p class="cue" id="heardQuestion" hidden></p>
+  <div id="note"></div>
+  <div id="proof" hidden><b>原文依据</b><p id="evidence"></p></div>
+  <p id="questionStatus" aria-live="polite" hidden></p>
+  <div class="listeningActions"><button id="digest" class="soft wide">立即总结</button>
+    <button id="nextPassage" class="soft wide" hidden>下一篇</button>
+  </div>
+ </div>
+ <div class="block"><h3>实时字幕</h3><p class="cap" id="source"></p><div class="translation" id="target"></div></div>
+</div>
+<button id="recent" class="linkrow" hidden>查看本次记录 <svg><use href="#next"/></svg></button>
+</section>
+<section id="settings" hidden>
+<header><button class="round go" aria-label="返回"><svg><use href="#back"/></svg></button><h2>设置</h2></header>
+<div class="block">
+<h3>阿里云百炼 <small>华北 2 · 北京</small></h3>
+<p>实时翻译和文字摘要共用一个业务空间。请使用个人限额密钥或临时密钥，无需提供给他人。</p>
+<label class="field workspace">业务空间地址或 ID<textarea autocapitalize="off" autocorrect="off" inputmode="url" spellcheck="false" autocomplete="off" id="ws" rows="2" aria-describedby="wsHelp" placeholder="粘贴 API Host、完整接口地址或空间 ID"></textarea></label>
+<p id="wsHelp" aria-live="polite"></p>
+<label class="field">API Key<input id="key" type="password" maxlength="2048" placeholder="粘贴百炼 API Key" autocomplete="new-password"></label>
+<label class="check"><input id="remember" type="checkbox">在这台手机上加密记住密钥</label>
+<p id="savedState"></p>
+<button id="save" class="primary wide">保存配置</button>
+<button id="check" class="soft wide">测试实时连接与摘要</button>
+<p id="probe"></p><p>测试使用已保存的配置和一句示例文字，不开麦，可能产生少量费用。</p>
+<button id="forget" class="danger">清除密钥</button>
+</div>
+<div id="help" class="block">
+<h3><svg><use href="#watch"/></svg>在 Watch 6 上接收</h3>
+<ol><li>保持蓝牙连接，在「小米运动健康」进入设备，打开应用通知，勾选「随听」。</li><li>给随听开启「手表速记」通知，让小米运动健康在后台运行。需要时开启通知亮屏。</li><li>点下方测试后锁屏，5 秒后抬腕查看。若只收到标题，检查通知内容隐藏和锁屏预览设置。</li></ol>
+<button id="test2" class="primary wide">发送测试通知</button>
+<button id="options" class="soft wide">系统通知设置</button>
+<button id="system" class="soft wide">麦克风权限与省电设置</button>
+</div>
+<div class="block">
+ <h3>从手表开始翻译 · 实验功能</h3>
+ <p>首页点「手表遥控」后先试快门，试键不收音。开启待命后按一下开始，再按一下停止。每次待命 40 分钟，仅启动一次。待命和遥控收音期间，随听在前台会持续亮屏，结束后恢复系统息屏设置。也可选音乐遥控，下一首开始，上一首或暂停结束。音乐遥控会占用媒体播放，耳机等控制器也能触发。</p>
+ <p>默认使用手机麦克风。若要测试手表收音，请打开手机蓝牙设备里的通话音频，在首页的麦克风菜单刷新列表。仅在手表出现在系统通话设备列表且能提供输入时可用。此模式可能临时占用通话音频和影响表端控制。</p>
+</div>
+<div class="block"><h3>数据与隐私</h3><p>开启待命会申请麦克风权限，期间不开麦。点开始或在待命时按对应的遥控键后，随听才会收音并把音频发送至百炼。回到桌面或锁屏后仍可听写，可在通知栏停止。最长单次 120 分钟。断网期间不留存录音。</p><p>文本保存在应用私有目录。手表速记可能出现在通知栏及已连接设备上。导出的文件可能包含私人内容，请妥善保管。</p></div>
+<p class="fine">随听 1.3.1　·　Qwen LiveTranslate + Qwen Flash</p>
+</section>
+<section id="historyPage" hidden>
+<header><button class="round go" aria-label="返回"><svg><use href="#back"/></svg></button><h2>听写记录</h2></header>
+<div id="sessions"></div></section>
+<section id="detail" hidden>
+<header><button class="round go" aria-label="返回"><svg><use href="#back"/></svg></button><h2 id="title"></h2></header>
+<p id="meta"></p>
+<div class="switcher"><button id="short" class="chosen">手表速记</button><button id="full">双语全文</button></div>
+<div id="lines"></div>
+<button id="more" class="soft wide" hidden>查看更多</button>
+<button id="exportBtn" class="primary wide">导出速记</button>
+<p class="fine" id="exportInfo">仅导出速记 JSON，可能包含短句译文和摘录。将文件放到电脑随听目录的 mcp/inbox 即可供接口读取。</p>
+<button id="remove" class="danger">删除这次记录</button>
+</section>
+</main>
+<dialog id="remotePanel">
+ <h3><svg><use href="#watch"/></svg>手表遥控</h3>
+ <div class="switcher"><button id="shutterTab" class="chosen">快门遥控</button><button id="musicTab">音乐遥控</button></div>
+ <div id="musicIntro" hidden>
+  <strong>先确认手表能控制随听</strong>
+  <p>点下方试键，再打开手表「音乐 → 手机」。看到「随听」后点下一首，查看这里的反馈。</p>
+  <p>试键和遥控会播放无声轨道，可能暂停其他播放器。若表上一直没显示随听，请改试快门。</p>
+ </div>
+ <div id="shutterIntro">
+  <strong>用手表的拍照键控制收音</strong>
+  <p>先在手表打开「遥控拍照」。若手机跳到相机，先回到随听。点下方试键，再按一次手表快门。</p>
+  <p>手机亮屏并停在随听。手表发来的音量加、减都能当快门。可再按一次查看键名，试键不会收音。</p>
+ </div>
+ <p id="trialMessage" role="status"></p>
+ <button id="testKey" class="soft wide">试按快门</button>
+ <div class="actions"><button id="closeRemote" class="soft">取消</button><button id="armNext" class="primary">开启待命</button></div>
+</dialog>
+<dialog id="inputPicker"><h3>选择收音设备</h3><div id="devices"></div>
+ <p id="inputHelp"></p><div class="actions"><button class="soft" id="reloadInputs">刷新列表</button><button class="primary" id="closeInputs">关闭</button></div>
+</dialog>
+<dialog id="confirm"><h3 id="question"></h3><p id="explain"></p><div class="actions"><button id="no" class="soft">取消</button><button id="yes" class="primary">确认</button></div></dialog>
+<div id="toast" hidden></div>
+</body></html>

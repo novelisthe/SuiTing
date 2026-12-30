@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>随听 · 英语听力试播</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163932;background:#f5f7ef;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}main{width:min(760px,92vw);margin:6vh auto}
+header{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700}svg{color:#c5f683;background:#105046;border-radius:14px;padding:8px}
+h1{font-size:clamp(26px,4vw,36px);margin:22px 0 5px}p{margin:5px 0 14px;color:#526e65}
+section{padding:clamp(16px,4vw,32px);border-radius:22px;background:white;border:1px solid #e1e9df;margin:20px 0}h2{margin:0 0 6px;font-size:21px}
+button,select{border:none;border-radius:13px;padding:12px 20px;font:inherit;font-weight:600;color:white;background:#105046;cursor:pointer}
+button:disabled{opacity:.52;cursor:default}select,#stop{color:#104c41;background:#e4eee3;padding:10px 16px}
+details{margin-top:18px;border-top:1px solid #e4ebe3;padding-top:13px}summary{cursor:pointer;font-weight:600}article{margin:12px 0;white-space:pre-line}
+.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0}#state{font-weight:600;color:#105046;flex:1;min-width:150px}small{display:block;color:#54756d}
+</style></head>
+<body><main>
+<header><svg viewBox="0 0 28 28" width="42" height="42"><path d="M4 12v4m5-10v16m5-20v24m5-18v12m5-8v4" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/></svg>随听　/　英语听力试播</header>
+<h1>用电脑播题，在手表上核对答案</h1>
+<p>在 K80 打开「英语听力」，选择「等读选项」，点「开始听力」。等看到「正在听写」再播放。换材料时，在手机上点「下一篇」。</p>
+<div class="controls"><select id="rate" aria-label="语速"><option value=".85">慢速</option><option value="1" selected>正常语速</option><option value="1.15">稍快</option></select><button id="stop" disabled>停止播放</button><span id="state" role="status">等待播放</span></div>
+<section><h2>01　短文与选择题</h2><p>一段公交车改点通知，包含容易混淆的两个时间。</p>
+<button id="first">播放短文和选项</button><details><summary>展开原文与参考答案</summary><article></article>
+<strong>B · At nine · 上午九点</strong><p>平时八点发车，今天因下雨改为九点。</p></details></section>
+<section><h2>02　对话与连续两题</h2><p>不读选项。两道题之间留出 8 秒，检查手机能否保留同一段对话。</p>
+<button id="second">播放对话和两道题</button><details><summary>展开原文与参考答案</summary><article></article>
+<strong>1. Outside the museum · 博物馆外<br>2. At noon · 中午十二点</strong><p>对话中否定了原本约定的公园，最后确定在博物馆外见面。</p></details></section>
+<section><h2>03　测试听力自动停止</h2>
+<p>等手机显示「正在听写」后任选一句播放。识别完成后，手机应提示已停止收音和翻译。再试另一句前请重新开始听力。</p>
+<div class="controls"><button id="endZh">中文结束语</button><button id="endEn">英文结束语</button></div>
+<p>听力考试到此结束。<br>This is the end of the listening test.</p></section>
+<small>本页用浏览器朗读，不需要密钥，不读取麦克风。若设备没有对应的语音，可自行朗读。手机端联网识别和作答仍可能产生费用。</small>
+</main>
+<script>
+const sets=[
+ [['短文','The bus usually leaves at eight in the morning. Today it will leave at nine because of the rain.',700],
+ ['问题与选项','Question one. When will the bus leave today? Option A, at eight. Option B, at nine. Option C, at ten.',0]],
+ [['对话','Are we still meeting in the park today?',350],['对话','No. Let’s meet outside the museum at noon.',850],
+ ['问题一','Question one. Where will they meet?',8000],['问题二','Question two. What time will they meet?',0]],
+ [['中文结束语','听力考试到此结束。',0]],
+ [['英文结束语','This is the end of the listening test.',0]]
+];
+const get=id=>document.getElementById(id),engine=window.speechSynthesis;
+document.querySelectorAll('article').forEach((el,i)=>el.textContent=sets[i].map(row=>row[1]).join('\n'));
+let generation=0,timer;
+function state(on,label){
+ get('state').textContent=label;
+ for(const id of ['first','second','endZh','endEn','rate'])get(id).disabled=on;
+ get('stop').disabled=!on;
+}
+function stop(message){
+ generation++;clearTimeout(timer);if(engine)engine.cancel();state(false,message);
+}
+function play(n){
+ if(!engine||!window.SpeechSynthesisUtterance){state(false,'请自行朗读原文');return}
+ const lang=n===2?'zh-CN':'en-US',turn=++generation,voices=engine.getVoices().filter(v=>n===2?/^zh[-_](CN|Hans)/i.test(v.lang):/^en[-_]/i.test(v.lang)).sort((a,b)=>Number(b.localService)-Number(a.localService));
+ function line(i){
+  if(generation!==turn)return;
+  const row=sets[n][i];
+  if(!row){state(false,n>=2?'已播完，请检查手机是否自动停麦':'播放结束，请抬腕核对');return}
+  state(true,'正在播放'+row[0]);
+  const u=new SpeechSynthesisUtterance(row[1]);
+  if(voices.length)u.voice=voices[(n===1&&i===1&&voices.length>1)?1:0];
+  u.lang=u.voice?u.voice.lang:lang;u.rate=Number(get('rate').value);u.pitch=n===1&&i===1?.88:1;
+  u.onerror=()=>{if(generation===turn)stop('无法朗读，请展开原文')};
+  u.onend=()=>{if(generation!==turn)return;if(row[2]===8000)state(true,'8 秒后播第二题');timer=setTimeout(()=>line(i+1),row[2])};
+  engine.speak(u);
+ }
+ line(0)
+}
+get('first').onclick=()=>play(0);get('second').onclick=()=>play(1);get('stop').onclick=()=>stop('已停止');
+get('endZh').onclick=()=>play(2);get('endEn').onclick=()=>play(3);
+window.addEventListener('pagehide',()=>stop('已停止'));
+</script></body></html>
